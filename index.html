@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>トレーニング記録</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#121212">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="トレ記録">
+</head>
+<body>
+  <main id="app">
+    <section id="screen-calendar" class="screen">
+      <header class="screen-header">
+        <button id="prev-month-btn" class="icon-btn" aria-label="前の月">◀</button>
+        <h1 id="calendar-title">-</h1>
+        <div class="header-right-group">
+          <button id="next-month-btn" class="icon-btn" aria-label="次の月">▶</button>
+          <button id="manage-exercises-btn" class="icon-btn" type="button" aria-label="種目を管理する">⚙</button>
+        </div>
+      </header>
+      <div class="weekday-row">
+        <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span>
+      </div>
+      <div id="calendar-grid" class="calendar-grid"></div>
+
+      <section id="day-detail-inline" class="day-detail-inline" hidden>
+        <h2 id="day-detail-inline-title">-</h2>
+        <div id="day-detail-list"></div>
+      </section>
+    </section>
+
+    <section id="screen-exercise-picker" class="screen" hidden>
+      <header class="screen-header">
+        <button class="icon-btn back-btn" data-target="screen-calendar" type="button" aria-label="カレンダーに戻る">◀ 戻る</button>
+        <h1>種目を選択</h1>
+      </header>
+      <div id="exercise-picker-content"></div>
+    </section>
+
+    <section id="screen-exercise-manage" class="screen" hidden>
+      <header class="screen-header">
+        <button class="icon-btn back-btn" data-target="screen-calendar" type="button" aria-label="カレンダーに戻る">◀ 戻る</button>
+        <h1>種目管理</h1>
+      </header>
+      <div id="exercise-manage-content">
+        <p class="placeholder-text">ここに種目管理機能が入ります(次のステップで実装します)</p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="timer-bar">
+    <div id="timer-duration-control" class="duration-control">
+      <button type="button" id="timer-duration-btn" class="duration-btn" aria-haspopup="listbox" aria-expanded="false">
+        <span id="timer-display">01:30</span>
+        <span class="duration-chevron" aria-hidden="true">▾</span>
+      </button>
+      <ul id="timer-duration-menu" class="duration-menu" role="listbox" hidden></ul>
+    </div>
+    <button id="timer-start-btn" type="button">▶ スタート</button>
+    <button id="timer-stop-btn" type="button">■ ストップ</button>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
