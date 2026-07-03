@@ -58,3 +58,18 @@ export function getDayNotes() {
 export function saveDayNotes(dayNotes) {
   writeJSON(KEYS.DAY_NOTES, dayNotes);
 }
+
+// バックアップの書き出し・読み込みで使う、全データの一括取得/一括保存
+export function exportAllData() {
+  return {
+    exercises: getExercises(),
+    records: getRecords(),
+    dayNotes: getDayNotes(),
+  };
+}
+
+export function importAllData(data) {
+  if (data.exercises) saveExercises(data.exercises);
+  if (data.records) saveRecords(data.records);
+  if (data.dayNotes) saveDayNotes(data.dayNotes);
+}

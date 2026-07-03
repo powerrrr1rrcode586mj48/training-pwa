@@ -3,13 +3,11 @@
 import { initCalendarState, renderCalendar, goToPrevMonth, goToNextMonth } from "./calendar.js";
 import { renderExerciseManage } from "./exercises.js";
 import { openDayDetail } from "./records.js";
-import { initTimer } from "./timer.js";
 import { showScreen } from "./screens.js";
 
 function init() {
   initCalendarState();
   renderCalendar();
-  initTimer();
 
   document.getElementById("prev-month-btn").addEventListener("click", goToPrevMonth);
   document.getElementById("next-month-btn").addEventListener("click", goToNextMonth);

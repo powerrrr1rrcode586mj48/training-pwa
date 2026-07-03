@@ -1,6 +1,6 @@
 // Cache First方式のService Worker(データはlocalStorage管理のためキャッシュ対象外)
 
-const CACHE_NAME = "training-app-v5";
+const CACHE_NAME = "training-app-v7";
 const APP_SHELL_FILES = [
   "./",
   "./index.html",
@@ -16,10 +16,10 @@ const APP_SHELL_FILES = [
   "./js/exercises.js",
   "./js/records.js",
   "./js/day-notes.js",
-  "./js/timer.js",
   "./js/tabs.js",
   "./js/id-utils.js",
   "./js/numeric-input.js",
+  "./js/backup.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
@@ -41,17 +41,4 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)));
-});
-
-// 通知バナーをタップしたら、アプリの画面を前面に出す
-self.addEventListener("notificationclick", (event) => {
-  event.notification.close();
-  event.waitUntil(
-    clients.matchAll({ type: "window" }).then((clientList) => {
-      if (clientList.length > 0) {
-        return clientList[0].focus();
-      }
-      return clients.openWindow("./index.html");
-    })
-  );
 });

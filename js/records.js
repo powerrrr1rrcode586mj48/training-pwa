@@ -80,16 +80,6 @@ function buildListView() {
 
   const wrap = document.createElement("div");
 
-  const addMenuBtn = document.createElement("button");
-  addMenuBtn.type = "button";
-  addMenuBtn.className = "add-menu-btn";
-  addMenuBtn.textContent = "＋ メニュー追加";
-  addMenuBtn.addEventListener("click", () => {
-    renderExercisePicker();
-    showScreen("screen-exercise-picker");
-  });
-  wrap.appendChild(addMenuBtn);
-
   if (entries.length === 0) {
     const empty = document.createElement("p");
     empty.className = "placeholder-text";
@@ -103,6 +93,16 @@ function buildListView() {
     });
     wrap.appendChild(list);
   }
+
+  const addMenuBtn = document.createElement("button");
+  addMenuBtn.type = "button";
+  addMenuBtn.className = "add-menu-btn";
+  addMenuBtn.textContent = "＋ メニュー追加";
+  addMenuBtn.addEventListener("click", () => {
+    renderExercisePicker();
+    showScreen("screen-exercise-picker");
+  });
+  wrap.appendChild(addMenuBtn);
 
   wrap.appendChild(buildDayNotesSection(dateKey));
 
@@ -165,7 +165,14 @@ function buildMenuEntryCard(entry, dateKey, records) {
     const dayRec = currentRecords[dateKey];
     const targetEntry = dayRec.exercises.find((ex) => ex.entryId === entry.entryId);
     if (!targetEntry) return;
-    targetEntry.sets.push(targetEntry.bodyPart === "cardio" ? { minutes: "" } : { weight: "", reps: "" });
+    if (targetEntry.bodyPart === "cardio") {
+      targetEntry.sets.push({ minutes: "" });
+    } else {
+      // 直前のセットの重量だけコピーする(回数は毎セット変わりやすいのでコピーしない)
+      const lastSet = targetEntry.sets[targetEntry.sets.length - 1];
+      const copiedWeight = lastSet && lastSet.weight !== "" && lastSet.weight != null ? lastSet.weight : "";
+      targetEntry.sets.push({ weight: copiedWeight, reps: "" });
+    }
     saveRecords(currentRecords);
     renderDayDetailList();
   });
@@ -337,13 +344,22 @@ function addMenuEntry(exercise, bodyPartId) {
   const dateKey = state.selectedDateKey;
   const records = getRecords();
   const dayRec = getOrCreateDayRecord(records, dateKey);
+
+  // 前回この種目を行った時のセット内容を、そのままコピーして今日のメニューにする
+  const prevSets =
+    findMostRecentBefore(dateKey, records, (day) => {
+      const found = (day.exercises || []).find((ex) => ex.exerciseId === exercise.id);
+      return found && found.sets && found.sets.length > 0 ? found.sets : null;
+    }) || [];
+
   dayRec.exercises.push({
     entryId: generateId("entry"),
     exerciseId: exercise.id,
     exerciseName: exercise.name,
     bodyPart: bodyPartId,
-    sets: [],
+    sets: prevSets.map((s) => ({ ...s })),
   });
+  recomputeBodyParts(dayRec);
   saveRecords(records);
 
   showScreen("screen-calendar");

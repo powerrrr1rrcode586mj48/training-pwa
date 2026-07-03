@@ -4,6 +4,7 @@ import { BODY_PARTS } from "./body-parts.js";
 import { buildBodyPartTabBar } from "./tabs.js";
 import { getExercises, saveExercises } from "./storage.js";
 import { generateId } from "./id-utils.js";
+import { buildBackupSection } from "./backup.js";
 
 let editingExerciseId = null; // 今インライン編集中の種目ID(なければnull)
 let activeBodyPartId = BODY_PARTS[0].id; // 今タブで選択中の部位
@@ -12,6 +13,8 @@ export function renderExerciseManage() {
   const container = document.getElementById("exercise-manage-content");
   const exercises = getExercises();
   container.innerHTML = "";
+
+  container.appendChild(buildBackupSection());
 
   container.appendChild(
     buildBodyPartTabBar(activeBodyPartId, (id) => {
