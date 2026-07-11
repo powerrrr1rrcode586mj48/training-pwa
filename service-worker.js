@@ -1,6 +1,6 @@
 // Cache First方式のService Worker(データはlocalStorage管理のためキャッシュ対象外)
 
-const CACHE_NAME = "training-app-v7";
+const CACHE_NAME = "training-app-v8";
 const APP_SHELL_FILES = [
   "./",
   "./index.html",

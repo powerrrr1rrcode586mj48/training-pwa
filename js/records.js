@@ -3,7 +3,7 @@
 import { BODY_PARTS } from "./body-parts.js";
 import { buildBodyPartTabBar } from "./tabs.js";
 import { renderCalendar } from "./calendar.js";
-import { getExercises, getRecords, saveRecords } from "./storage.js";
+import { getExercises, saveExercises, getRecords, saveRecords } from "./storage.js";
 import { generateId } from "./id-utils.js";
 import { sanitizeIntegerInput, sanitizeDecimalInput } from "./numeric-input.js";
 import { buildDayNotesSection } from "./day-notes.js";
@@ -12,6 +12,8 @@ import { formatDayTitle } from "./date-utils.js";
 import { state } from "./state.js";
 
 let pickerBodyPartId = BODY_PARTS[0].id;
+let pickerEditingExerciseId = null; // 種目選択画面でインライン編集中の種目ID(なければnull)
+const collapsedEntryIds = new Set(); // 折りたたまれているメニューのentryId一覧
 
 function hasValue(set) {
   return (
@@ -120,15 +122,32 @@ function buildMenuEntryCard(entry, dateKey, records) {
 
   const card = document.createElement("div");
   card.className = "exercise-record-card";
+  if (collapsedEntryIds.has(entry.entryId)) card.classList.add("is-collapsed");
 
   const header = document.createElement("div");
   header.className = "exercise-record-header";
+
+  const chevron = document.createElement("span");
+  chevron.className = "collapse-chevron";
+  chevron.textContent = collapsedEntryIds.has(entry.entryId) ? "▸" : "▾";
+  header.appendChild(chevron);
 
   const dot = document.createElement("span");
   dot.className = "body-part-color-dot";
   dot.style.backgroundColor = part ? part.color : "#999999";
   header.appendChild(dot);
   header.appendChild(document.createTextNode(entry.exerciseName));
+
+  // ヘッダー(削除ボタン以外)のタップで折りたたみを切り替える
+  header.addEventListener("click", (e) => {
+    if (e.target.closest("button")) return;
+    if (collapsedEntryIds.has(entry.entryId)) {
+      collapsedEntryIds.delete(entry.entryId);
+    } else {
+      collapsedEntryIds.add(entry.entryId);
+    }
+    renderDayDetailList();
+  });
 
   const deleteEntryBtn = document.createElement("button");
   deleteEntryBtn.type = "button";
@@ -308,6 +327,7 @@ function renderExercisePicker() {
   container.appendChild(
     buildBodyPartTabBar(pickerBodyPartId, (id) => {
       pickerBodyPartId = id;
+      pickerEditingExerciseId = null;
       renderExercisePicker();
     })
   );
@@ -318,26 +338,108 @@ function renderExercisePicker() {
   if (partExercises.length === 0) {
     const empty = document.createElement("p");
     empty.className = "placeholder-text";
-    empty.textContent = "この部位にはまだ種目がありません。「種目を管理する」から追加してください。";
+    empty.textContent = "この部位にはまだ種目がありません。下の欄から追加できます。";
     container.appendChild(empty);
-    return;
+  } else {
+    const list = document.createElement("ul");
+    list.className = "picker-exercise-list";
+    partExercises.forEach((exercise) => {
+      list.appendChild(buildPickerExerciseRow(exercise, exercisesMaster));
+    });
+    container.appendChild(list);
   }
 
-  const list = document.createElement("ul");
-  list.className = "picker-exercise-list";
-  partExercises.forEach((exercise) => {
-    const li = document.createElement("li");
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "picker-exercise-item";
-    btn.textContent = exercise.name;
-    btn.addEventListener("click", () => {
-      addMenuEntry(exercise, pickerBodyPartId);
+  container.appendChild(buildPickerAddForm(exercisesMaster));
+}
+
+function buildPickerExerciseRow(exercise, exercisesMaster) {
+  const li = document.createElement("li");
+  li.className = "picker-exercise-row";
+
+  if (pickerEditingExerciseId === exercise.id) {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "exercise-edit-input";
+    input.value = exercise.name;
+
+    const saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.className = "exercise-save-btn";
+    saveBtn.textContent = "保存";
+    saveBtn.addEventListener("click", () => {
+      const newName = input.value.trim();
+      if (newName) {
+        exercise.name = newName;
+        saveExercises(exercisesMaster);
+      }
+      pickerEditingExerciseId = null;
+      renderExercisePicker();
     });
-    li.appendChild(btn);
-    list.appendChild(li);
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "exercise-cancel-btn";
+    cancelBtn.textContent = "キャンセル";
+    cancelBtn.addEventListener("click", () => {
+      pickerEditingExerciseId = null;
+      renderExercisePicker();
+    });
+
+    li.appendChild(input);
+    li.appendChild(saveBtn);
+    li.appendChild(cancelBtn);
+    return li;
+  }
+
+  const selectBtn = document.createElement("button");
+  selectBtn.type = "button";
+  selectBtn.className = "picker-exercise-item";
+  selectBtn.textContent = exercise.name;
+  selectBtn.addEventListener("click", () => {
+    addMenuEntry(exercise, pickerBodyPartId);
   });
-  container.appendChild(list);
+  li.appendChild(selectBtn);
+
+  const editBtn = document.createElement("button");
+  editBtn.type = "button";
+  editBtn.className = "exercise-edit-btn";
+  editBtn.textContent = "編集";
+  editBtn.addEventListener("click", () => {
+    pickerEditingExerciseId = exercise.id;
+    renderExercisePicker();
+  });
+  li.appendChild(editBtn);
+
+  return li;
+}
+
+function buildPickerAddForm(exercisesMaster) {
+  const form = document.createElement("form");
+  form.className = "add-exercise-form";
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.placeholder = "新しい種目名";
+  input.required = true;
+
+  const addBtn = document.createElement("button");
+  addBtn.type = "submit";
+  addBtn.textContent = "追加";
+
+  form.appendChild(input);
+  form.appendChild(addBtn);
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = input.value.trim();
+    if (!name) return;
+    if (!exercisesMaster[pickerBodyPartId]) exercisesMaster[pickerBodyPartId] = [];
+    exercisesMaster[pickerBodyPartId].push({ id: generateId("ex"), name });
+    saveExercises(exercisesMaster);
+    renderExercisePicker();
+  });
+
+  return form;
 }
 
 function addMenuEntry(exercise, bodyPartId) {

@@ -420,6 +420,24 @@ button {
   gap: 6px;
   font-weight: 600;
   margin-bottom: 8px;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.collapse-chevron {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.exercise-record-card.is-collapsed .exercise-record-header {
+  margin-bottom: 0;
+}
+
+.exercise-record-card.is-collapsed .set-rows,
+.exercise-record-card.is-collapsed .add-set-btn {
+  display: none;
 }
 
 .exercise-record-header .body-part-color-dot {
@@ -446,6 +464,23 @@ button {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.picker-exercise-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.picker-exercise-row .picker-exercise-item {
+  flex: 1;
+  min-width: 0;
+}
+
+.picker-exercise-row .exercise-edit-btn,
+.picker-exercise-row .exercise-save-btn,
+.picker-exercise-row .exercise-cancel-btn {
+  min-height: var(--tap-min);
 }
 
 .picker-exercise-item {
