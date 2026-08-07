@@ -220,6 +220,57 @@ button {
   color: var(--text);
 }
 
+.analysis-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+.analysis-section h2 {
+  font-size: 1rem;
+  margin: 0 0 8px;
+}
+
+.analysis-desc {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 0 0 10px;
+}
+
+.analysis-date-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+}
+
+.analysis-date-row input {
+  flex: 1;
+  min-height: var(--tap-min);
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 1rem;
+}
+
+.analysis-export-btn {
+  width: 100%;
+  min-height: var(--tap-min);
+  margin-top: 4px;
+  background: var(--manage-btn-bg);
+  color: var(--manage-btn-text);
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
 .body-part-tabs {
   display: flex;
   gap: 4px;

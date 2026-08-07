@@ -1,6 +1,6 @@
 // Cache First方式のService Worker(データはlocalStorage管理のためキャッシュ対象外)
 
-const CACHE_NAME = "training-app-v8";
+const CACHE_NAME = "training-app-v10";
 const APP_SHELL_FILES = [
   "./",
   "./index.html",
@@ -20,6 +20,7 @@ const APP_SHELL_FILES = [
   "./js/id-utils.js",
   "./js/numeric-input.js",
   "./js/backup.js",
+  "./js/analysis-export.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
