@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>馬場日和</title>
+<meta name="claude:search" content="JRA全10場の天気と、開催中の競馬場の馬場状態・クッション値・含水率・1R〜12Rのレース一覧をスマホ1画面で見られる競馬場専用の天気ダッシュボード。競馬場チップで場を選ぶと現在天気、時間別の降水確率、3日予報が出る。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2ee,#0d1411);--card:light-dark(#fffefb,#1e211e);--ink:light-dark(#23282b,#e6e9e4);--sub:light-dark(#68706f,#9aa39f);--line:light-dark(#dddcd2,#323832);--g:light-dark(#1f6f43,#4caf7d);--sun:light-dark(#ea7a08,#ffa02e);--rain:light-dark(#1d9fd8,#4cc3f0);--warn:light-dark(#fff4d6,#3a3116);--warnink:light-dark(#6b4a00,#f0d58a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:0 auto;padding:20px 14px 28px}
+h1{font:700 36px/1.1 'Hiragino Mincho ProN','Yu Mincho','YuMincho',serif;margin:0;color:var(--g)}
+.lead{font-size:14px;color:var(--sub);margin:6px 0 12px}
+h2{font-size:17px;margin:22px 0 8px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12px;color:var(--sub)}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--g);color:var(--g);background:var(--card);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;min-height:36px}
+.btn:focus-visible,.chip:focus-visible,.row:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.note{background:var(--warn);color:var(--warnink);border-radius:10px;padding:8px 12px;font-size:13px;margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.chip{font-size:14px;font-weight:500;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:inline-flex;gap:6px;align-items:center;min-height:40px}
+.chip[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.on{font-size:10px;font-weight:700;background:#1f6f43;color:#fff;border-radius:999px;padding:2px 7px;line-height:1.4}
+.chip[aria-pressed=true] .on{background:#fff;color:#1f6f43}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.now{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.now .big{font-size:40px;font-weight:600;line-height:1}
+.now dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 0}
+.now dt{font-size:11px;color:var(--sub)}.now dd{margin:0;font-weight:600}
+.cap{font-size:12px;color:var(--sub);margin:14px 0 6px}
+.strip{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px}
+.hr{flex:0 0 46px;text-align:center;font-size:12px}
+.hr .bar{height:44px;display:flex;align-items:flex-end;justify-content:center;margin:4px 0 2px}
+.hr .bar i{display:block;width:14px;border-radius:4px 4px 0 0;background:var(--rain)}
+.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.day{text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:13px}
+.hi{color:#c2410c;font-weight:600}.lo{color:#2b6cb0;font-weight:600}
+.venue{margin-bottom:12px}
+.venue h3{margin:0;font-size:16px}
+.sub{font-size:12px;color:var(--sub)}
+.grid2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.box{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+.box b{display:block;font-size:20px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{padding:6px 4px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:11px;color:var(--sub);font-weight:500}
+.moist td,.moist th{text-align:center}
+.races td:first-child{font-weight:700;width:2.4em}
+.rn{display:block;font-weight:600;line-height:1.3}
+.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;color:#fff;white-space:nowrap;margin:2px 0}
+.pb{background:#2e7d46}.pw{background:#2b6cb0}
+.row{display:grid;grid-template-columns:28px 3.2em minmax(0,1fr) 3.4em 3.2em;gap:8px;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:9px 2px;color:inherit;text-align:left;font-size:14px;min-height:44px}
+.row:first-child{border-top:0}
+.row .pp{text-align:right;color:var(--rain);font-weight:700}
+.row.sel{background:color-mix(in srgb,var(--g) 10%,transparent)}
+footer{margin-top:26px;font-size:11px;color:var(--sub);line-height:1.7}
+footer a{color:var(--sub)}
+details summary{cursor:pointer;color:var(--g);font-weight:600;padding:4px 0}
+.hist li{margin-bottom:4px}
+.c-sun{fill:var(--sun)}.c-cl{fill:var(--g)}.c-rn{fill:var(--rain);stroke:var(--rain)}
+svg{display:block}
+.empty{color:var(--sub);font-size:13px;padding:8px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>馬場日和</h1>
+<p class="lead">JRA全10場の天気と馬場を、レースの朝の1画面に。</p>
+<div class="meta"><span id="times">データ読み込み中…</span><button class="btn" id="reload" type="button">更新</button></div>
+<div id="notes"></div>
+<div class="chips" id="chips"></div>
+
+<h2>競馬場のお天気</h2>
+<section class="card" id="detail"><p class="empty">保存データを読み込んでいます…</p></section>
+
+<h2>馬場情報</h2>
+<section id="baba"><p class="empty">―</p></section>
+
+<h2>全場の現在天気</h2>
+<section class="card" id="all"></section>
+<p class="sub">右端は各場の現在の降水確率です。</p>
+
+<footer>
+<div>天気データ出典：<a href="https://open-meteo.com/">Open-Meteo</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）／馬場情報・レース情報出典：<a href="https://www.jra.go.jp/keiba/baba/">JRA公式サイト</a></div>
+<div id="ver"></div>
+<details><summary>更新履歴を見る</summary><ul class="hist" id="hist"></ul></details>
+</footer>
+</main>
+<script>
+{
+const VERSION='1.5.0';
+const HISTORY=[
+ {v:'1.5.0',d:'2026年12月12日',t:'Claude版に移植。取得をClaudeの定期実行＋保存データ方式に変更。レース一覧は場ごとの一覧ページ1件から取得（JRA取得を大幅削減）。kaisai_infoの翌日分の混入を除外。翌日以降の開催は「開催予定」と表示'},
+ {v:'1.4.0',d:'2026年12月12日',t:'開催当日の馬場・レース取得を修正（出馬表URL形式、kaisai_info当日値）。JRA取得量を削減し403遮断対策（即時停止・20分バックオフ）を追加。取得失敗メッセージに表示中データの時刻と次回自動更新時刻を表示。タイトルを「馬場日和」に統一'},
+ {v:'1.3.0',d:'2026年12月11日',t:'週末3点セットで見た目を統一（明朝タイトル、配色、バッジ）。天気アイコンの色分け（太陽は橙、雨は水色）。3日予報から降水確率（最大）を削除'},
+ {v:'1.2.0',d:'2026年12月10日',t:'名前を「馬場日和」に決定。タイトル・副題と表示順（競馬場のお天気→馬場情報→全馬場の現在天気）を確定。セットアップ文書を公開し再現テストを実施'},
+ {v:'1.1.0',d:'2026年12月9日',t:'降水確率を時間別バー表示に変更。馬場情報に1R〜12Rのレース別表示とバッジを追加。キャッシュ即時表示と裏側更新。取得失敗時は前回データを保持して明示'},
+ {v:'1.0.0',d:'2026年12月8日',t:'初版。JRA全10場の天気と開催場の馬場情報（馬場状態・クッション値・含水率）。全場一覧は現在の降水確率。Google Drive経由をやめて直接取得に変更。降水レーダーは削除'},
+];
+const V=[['sapporo','札幌'],['hakodate','函館'],['fukushima','福島'],['niigata','新潟'],['tokyo','東京'],['nakayama','中山'],['chukyo','中京'],['kyoto','京都'],['hanshin','阪神'],['kokura','小倉']];
+const NAME=Object.fromEntries(V);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS='babaBiyori.v1';
+let data=null, sel=null;
+try{sel=localStorage.getItem(LS+'.sel')}catch(e){}
+
+// ---- 時刻(JST) ----
+const J=iso=>{const d=new Date(new Date(iso).getTime()+9*3600e3);return{y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours(),mi:d.getUTCMinutes()}};
+const hm=iso=>{if(!iso)return'―';const j=J(iso);return j.h+':'+String(j.mi).padStart(2,'0')};
+const mdhm=iso=>{if(!iso)return'―';const j=J(iso);return j.m+'/'+j.d+' '+hm(iso)};
+const todayYmd=()=>{const j=J(new Date().toISOString());return ''+j.y+String(j.m).padStart(2,'0')+String(j.d).padStart(2,'0')};
+const sameDay=(a,b)=>{const x=J(a),y=J(b);return x.y==y.y&&x.m==y.m&&x.d==y.d};
+const clock=iso=>!iso?'未設定':(sameDay(iso,new Date().toISOString())?hm(iso):mdhm(iso));
+
+// ---- 天気コード ----
+function wx(c){
+ if(c==0)return['快晴','sun'];if(c==1)return['晴れ','sun'];if(c==2)return['晴れ時々くもり','partly'];if(c==3)return['くもり','cloud'];
+ if(c==45||c==48)return['霧','fog'];if(c>=51&&c<=57)return['霧雨','rain'];if(c>=61&&c<=67)return[c>=65?'強い雨':'雨','rain'];
+ if(c>=71&&c<=77)return['雪','snow'];if(c>=80&&c<=82)return['にわか雨','rain'];if(c==85||c==86)return['にわか雪','snow'];
+ if(c>=95)return['雷雨','thunder'];return['―','cloud'];
+}
+const CL='<path class="c-cl" d="M7 19h10.5a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6-1.2A4.6 4.6 0 0 0 7 19z"/>';
+const CLs='<path class="c-cl" d="M8.5 20h9a3.5 3.5 0 0 0 .3-7 4.8 4.8 0 0 0-9.2-1A4 4 0 0 0 8.5 20z"/>';
+function icon(c,s=28){
+ const k=wx(c)[1];let b='';
+ if(k=='sun')b='<circle class="c-sun" cx="12" cy="12" r="5"/>'+[0,45,90,135,180,225,270,315].map(a=>`<rect class="c-sun" x="11" y="1.5" width="2" height="3.5" rx="1" transform="rotate(${a} 12 12)"/>`).join('');
+ else if(k=='partly')b='<circle class="c-sun" cx="8.5" cy="8.5" r="4.2"/>'+[0,60,120,180,240,300].map(a=>`<rect class="c-sun" x="7.7" y="1" width="1.6" height="2.6" rx=".8" transform="rotate(${a} 8.5 8.5)"/>`).join('')+CLs;
+ else if(k=='cloud')b=CL;
+ else if(k=='fog')b='<path class="c-cl" d="M7 14h10.5a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6-1.2A4.6 4.6 0 0 0 7 14z" transform="translate(0 1)"/><rect class="c-cl" x="3" y="17" width="18" height="2" rx="1"/><rect class="c-cl" x="5" y="20.5" width="14" height="2" rx="1"/>';
+ else if(k=='rain')b='<path class="c-cl" d="M7 15h10.5a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6-1.2A4.6 4.6 0 0 0 7 15z"/>'+[8,12,16].map(x=>`<path class="c-rn" d="M${x} 17.5l-1 3.5" stroke-width="2" stroke-linecap="round" fill="none"/>`).join('');
+ else if(k=='snow')b='<path class="c-cl" d="M7 15h10.5a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6-1.2A4.6 4.6 0 0 0 7 15z"/>'+[8,12,16].map(x=>`<circle class="c-rn" cx="${x}" cy="19.5" r="1.5"/>`).join('');
+ else b='<path class="c-cl" d="M7 15h10.5a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6-1.2A4.6 4.6 0 0 0 7 15z"/><path class="c-cl" d="M12.5 15.5l-3 4.5h2.5l-1.5 3.5 4.5-5.5h-2.6l1.6-2.5z"/>';
+ return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${b}</svg>`;
+}
+const DIR=['北','北北東','北東','東北東','東','東南東','南東','南南東','南','南南西','南西','西南西','西','西北西','北西','北北西'];
+const dir=d=>DIR[Math.round(d/22.5)%16];
+
+// ---- 時間別予報 ----
+function hourIdx(w,iso){const t=new Date(iso).getTime(),t0=new Date(w.h0+':00+09:00').getTime();return Math.floor((t-t0)/3600e3)}
+function atLocal(w,ymd,hh){ // ymd 'YYYYMMDD', hh 時(JST)
+ const t0=new Date(w.h0+':00+09:00').getTime();
+ const t=new Date(`${ymd.slice(0,4)}-${ymd.slice(4,6)}-${ymd.slice(6,8)}T${String(hh).padStart(2,'0')}:00:00+09:00`).getTime();
+ const i=Math.round((t-t0)/3600e3);return i>=0&&i<w.hc.length?i:-1;
+}
+
+// ---- 描画 ----
+function meeting(){return (data?.baba?.venues||[])}
+function held(key){const v=meeting().find(m=>m.key==key);if(!v)return null;return v.ymd==todayYmd()?'開催中':(v.ymd>todayYmd()?`${+v.ymd.slice(4,6)}/${+v.ymd.slice(6,8)}開催`:null)}
+function render(){
+ if(!data)return;
+ const ms=meeting();
+ if(!sel||!NAME[sel])sel=(ms.find(m=>m.ymd==todayYmd())||ms[0]||{key:'tokyo'}).key;
+ $('times').textContent=`データ取得：${mdhm(data.weather?.fetchedAt)}／馬場情報：${mdhm(data.baba?.fetchedAt)}`;
+ // 注意書き
+ const n=[],next=clock(data.nextAuto),st=data.status||{};
+ const age=(Date.now()-new Date(data.updatedAt).getTime())/60e3;
+ if(age>25)n.push(`保存データは${Math.round(age)}分前のものです。次回自動更新は${esc(next)}です。`);
+ if(st.weather=='fail')n.push(`天気の取得に失敗したため、${esc(hm(data.weather?.fetchedAt))}時点の情報を表示しています。次回自動更新は${esc(next)}です。`);
+ if(st.baba&&st.baba!='ok')n.push(`JRA馬場情報の取得に失敗したため、${esc(clock(data.baba?.fetchedAt))}時点の情報を表示しています。次回自動更新は${esc(next)}です。`);
+ const rf=ms.filter(m=>{const r=data.races?.[m.key];return st.races=='fail'||st.races=='backoff'||(r&&r.lastError&&(!r.fetchedAt||r.lastError.at>r.fetchedAt))});
+ if(rf.length){const r=data.races?.[rf[0].key];n.push(`JRAレース情報（${esc(rf.map(m=>m.name).join('・'))}）の取得に失敗したため、${esc(clock(r?.fetchedAt))}時点の情報を表示しています。次回自動更新は${esc(next)}です。`)}
+ $('notes').innerHTML=n.map(t=>`<div class="note">${t}</div>`).join('');
+ // チップ
+ $('chips').innerHTML=V.map(([k,nm])=>{const h=held(k);return `<button class="chip" type="button" data-k="${k}" aria-pressed="${k==sel}">${nm}${h?`<span class="on">${esc(h)}</span>`:''}</button>`}).join('');
+ renderDetail();renderBaba();renderAll();
+}
+function renderDetail(){
+ const w=data.weather?.venues?.[sel];
+ if(!w){$('detail').innerHTML='<p class="empty">天気データ未取得</p>';return}
+ const c=w.cur,[nm]=wx(c.code),i0=Math.max(0,hourIdx(w,c.t+':00+09:00'));
+ const hrs=[];for(let i=i0;i<=i0+12&&i<w.hc.length;i++)hrs.push(i);
+ const DW='日月火水木金土';
+ $('detail').innerHTML=`
+ <div class="now">${icon(c.code,64)}<div><div class="sub">${NAME[sel]}競馬場・${esc(hm(c.t+':00+09:00'))}現在</div><div class="big">${esc(c.temp?.toFixed(1))}<span style="font-size:18px">℃</span></div><div style="font-weight:600">${esc(nm)}</div></div>
+ <dl><div><dt>体感</dt><dd>${esc(c.app?.toFixed(1))}℃</dd></div><div><dt>湿度</dt><dd>${esc(c.hum)}%</dd></div><div><dt>風</dt><dd>${esc(dir(c.wd))} ${esc(c.ws?.toFixed(1))}m/s</dd></div><div><dt>気圧</dt><dd>${esc(Math.round(c.pres))}hPa</dd></div><div><dt>降水量</dt><dd>${esc(c.prcp)}mm</dd></div><div><dt>降水確率</dt><dd>${esc(c.pp??'―')}%</dd></div></dl></div>
+ <div class="cap">降水確率（今〜12時間）</div>
+ <div class="strip">${hrs.map((i,n)=>{const t=new Date(new Date(w.h0+':00+09:00').getTime()+i*3600e3);const p=w.hp[i]??0;return `<div class="hr"><div class="sub">${n?J(t.toISOString()).h+'時':'今'}</div><div style="display:flex;justify-content:center">${icon(w.hc[i],24)}</div><div>${esc(Math.round(w.ht[i]))}°</div><div class="bar"><i style="height:${Math.max(2,p*0.44)}px;opacity:${.35+p/160}"></i></div><div style="font-weight:600;color:var(--rain)">${esc(p)}%</div></div>`}).join('')}</div>
+ <div class="cap">3日予報</div>
+ <div class="days">${w.daily.map(d=>{const dt=new Date(d.d+'T00:00:00+09:00'),j=J(dt.toISOString());return `<div class="day"><div class="sub">${j.m}/${j.d}（${DW[new Date(Date.UTC(j.y,j.m-1,j.d)).getUTCDay()]}）</div><div style="display:flex;justify-content:center;margin:4px 0">${icon(d.code,32)}</div><div>${esc(wx(d.code)[0])}</div><div><span class="hi">${esc(Math.round(d.max))}°</span> / <span class="lo">${esc(Math.round(d.min))}°</span></div></div>`}).join('')}</div>`;
+}
+function renderBaba(){
+ const ms=[...meeting()].sort((a,b)=>(b.key==sel)-(a.key==sel));
+ if(!ms.length){$('baba').innerHTML='<div class="card empty">開催情報はまだありません（JRAが次回開催の馬場情報を掲載すると表示されます）。</div>';return}
+ $('baba').innerHTML=ms.map(m=>{
+  const cu=m.cushion,mo=m.moist,r=data.races?.[m.key],w=data.weather?.venues?.[m.key];
+  const prevNote=x=>x&&!x.sameDay?`<div class="sub" style="color:var(--warnink)">前日以前の測定（${esc(x.time)}）。当日分は未掲載</div>`:'';
+  const rows=(r&&r.ymd==m.ymd&&r.list)?r.list.map(x=>{
+   const surf=x.course.includes('芝')?'芝':(x.course.includes('ダ')?'ダート':x.course);
+   const ba=surf=='芝'?m.turf:(surf=='ダート'?m.dirt:'');
+   const hh=+((x.time.match(/(\d+)時/)||[])[1]||NaN);
+   let wt='';if(w&&!isNaN(hh)){const i=atLocal(w,m.ymd,hh);if(i>=0)wt=wx(w.hc[i])[0]}
+   if(!wt){const d=w?.daily?.find(d=>d.d.replace(/-/g,'')==m.ymd);if(d)wt=wx(d.code)[0]+'（当日）'}
+   return `<tr><td>${x.no}R</td><td><span class="rn">${esc(x.name)}</span><span class="sub">${esc(x.time)}・${esc(surf)}${esc(x.dist??'')}m</span></td><td style="text-align:right"><span class="pill pb">馬場 ${esc(ba||'―')}</span><br><span class="pill pw">天気 ${esc(wt||'―')}</span></td></tr>`}).join(''):`<tr><td colspan="3" class="empty">レース一覧は未掲載です</td></tr>`;
+  return `<div class="card venue">
+  <h3>${esc(m.name)}　${esc(m.heading)}</h3><div class="sub">${esc(m.date)}${m.decided?'・'+esc(m.decided):''}${m.cancel?'・'+esc(m.cancel):''}</div>
+  <div class="grid2"><div class="box"><span class="sub">天候</span><b>${esc(m.weather||'―')}</b></div><div class="box"><span class="sub">芝</span><b>${esc(m.turf||'―')}</b></div><div class="box"><span class="sub">ダート</span><b>${esc(m.dirt||'―')}</b></div></div>
+  <div class="sub">馬場状態：${esc(m.condTime)}（JRA発表）</div>
+  <div class="cap">クッション値</div>
+  ${cu?`<div><b style="font-size:20px">${esc(cu.value)}</b> <span class="sub">測定 ${esc(cu.time)}</span></div>${prevNote(cu)}`:'<div class="empty">未掲載</div>'}
+  <div class="cap">含水率（%）</div>
+  ${mo?`<table class="moist"><tr><th></th><th>ゴール前</th><th>4コーナー</th></tr><tr><th>芝</th><td>${esc(mo.turfG)}</td><td>${esc(mo.turf4)}</td></tr><tr><th>ダート</th><td>${esc(mo.dirtG)}</td><td>${esc(mo.dirt4)}</td></tr></table><div class="sub">測定 ${esc(mo.time)}</div>${prevNote(mo)}`:'<div class="empty">未掲載</div>'}
+  <div class="cap">レース別</div>
+  <table class="races">${rows}</table>
+  </div>`}).join('');
+}
+function renderAll(){
+ const W=data.weather?.venues||{};
+ $('all').innerHTML=V.map(([k,nm])=>{const w=W[k];if(!w)return `<button class="row" type="button" data-k="${k}"><span></span><b>${nm}</b><span class="sub">未取得</span><span></span><span></span></button>`;const c=w.cur;
+  return `<button class="row${k==sel?' sel':''}" type="button" data-k="${k}">${icon(c.code,26)}<b>${nm}</b><span>${esc(wx(c.code)[0])}</span><span>${esc(c.temp?.toFixed(1))}℃</span><span class="pp">${esc(c.pp??'―')}%</span></button>`}).join('');
+}
+function pick(e){const b=e.target.closest('[data-k]');if(!b)return;sel=b.dataset.k;try{localStorage.setItem(LS+'.sel',sel)}catch(_){}render();if(b.classList.contains('row'))$('detail').scrollIntoView({behavior:'smooth',block:'start'})}
+$('chips').addEventListener('click',pick);$('all').addEventListener('click',pick);
+
+// ---- フッター ----
+$('ver').textContent=`馬場日和 v${VERSION}（${HISTORY[0].d}更新）：${HISTORY[0].t}`;
+$('hist').innerHTML=HISTORY.map(h=>`<li><b>v${h.v}</b>（${h.d}）${esc(h.t)}</li>`).join('');
+
+// ---- データ(端末内の写し → 保存データ) ----
+function apply(d,save){if(!d||!d.v)return;data=d;render();if(save){try{localStorage.setItem(LS,JSON.stringify(d))}catch(_){}}}
+try{const c=localStorage.getItem(LS);if(c)apply(JSON.parse(c),false)}catch(_){}
+let db=null;
+async function load(){
+ const btn=$('reload');btn.disabled=true;btn.textContent='読み込み中…';
+ const timer=setTimeout(()=>{btn.disabled=false;btn.textContent='更新';if(!data)$('times').textContent='保存データを読み込めませんでした'},10000);
+ try{db=db||await claude.use('db');if(!db)throw 0;const s=await db.doc('dash/latest').get();clearTimeout(timer);if(s.exists)apply(s.data(),true);else if(!data)$('times').textContent='まだデータがありません'}
+ catch(e){clearTimeout(timer);if(!data)$('times').textContent='保存データを読み込めませんでした'}
+ btn.disabled=false;btn.textContent='更新';
+}
+$('reload').addEventListener('click',load);
+(async()=>{await load();try{db&&db.doc('dash/latest').onSnapshot(s=>{if(s.exists&&!s.metadata?.fromCache)apply(s.data(),true)})}catch(_){}})();
+}
+</script>
+</body>
+</html>
