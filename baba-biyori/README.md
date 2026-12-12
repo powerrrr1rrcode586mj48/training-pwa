@@ -8,8 +8,8 @@ JRA全10場の天気と、開催場の馬場情報・レース一覧を1画面�
 ## 更新手順（Claudeが行う）
 
 1. `db_get` で `dash/latest` を読み、`prev.json` に保存（前回データ。失敗時の保持に使う）
-2. `node update.mjs prev.json latest.json [--cron-minute 7 --hours 6-18]`
-   - 定期実行を設定している場合だけ `--cron-minute` / `--hours` を付ける（次回自動更新時刻の計算用）
+2. `node update.mjs prev.json latest.json --cron-minute 7 --hours 6-18 --days 5,6,0`
+   - 定期実行（金土日 6〜18時 毎時7分）に合わせた指定。次回自動更新時刻の計算に使う
 3. `db_write_files` で `latest.json` を `dash/latest` に `set`（`ifVersion` は手順1の version）
 
 必要な通信先: `api.open-meteo.com`, `www.jra.go.jp`（クラウド環境「baba-biyori」で許可済み）

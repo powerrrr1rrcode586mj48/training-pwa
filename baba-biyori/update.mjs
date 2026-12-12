@@ -1,5 +1,5 @@
 // 馬場日和 データ更新スクリプト
-// 使い方: node update.mjs <前回データ.json | -> <出力.json> [--cron-minute 7 --hours 6-18]
+// 使い方: node update.mjs <前回データ.json | -> <出力.json> [--cron-minute 7 --hours 6-18 --days 5,6,0]
 // 天気(Open-Meteo)を1回、JRAを必要最小限だけ間隔を空けて取得し、前回データと場ごとにマージする。
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -198,10 +198,11 @@ function nextAuto(after) {
   const minute = opt('--cron-minute'); const hours = opt('--hours');
   if (minute == null) return null;
   const [h1, h2] = (hours || '0-23').split('-').map(Number);
+  const days = (opt('--days') || '0,1,2,3,4,5,6').split(',').map(Number); // JSTの曜日(0=日)
   let t = new Date(Math.ceil(after.getTime() / 60e3) * 60e3);
   for (let i = 0; i < 60 * 24 * 3; i++, t = new Date(t.getTime() + 60e3)) {
     const j = jst(t);
-    if (j.getUTCMinutes() === +minute && j.getUTCHours() >= h1 && j.getUTCHours() <= h2) return t.toISOString();
+    if (j.getUTCMinutes() === +minute && days.includes(j.getUTCDay()) && j.getUTCHours() >= h1 && j.getUTCHours() <= h2) return t.toISOString();
   }
   return null;
 }
