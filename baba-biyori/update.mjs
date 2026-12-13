@@ -1,5 +1,5 @@
 // 馬場日和 データ更新スクリプト
-// 使い方: node update.mjs <前回データ.json | -> <出力.json> [--cron-minute 7 --hours 6-18 --days 5,6,0]
+// 使い方: node update.mjs <前回データ.json | -> <出力.json> [--slots "6,0@7:55,11:55,14:55,15:27;5@16:55"]
 // 天気(Open-Meteo)を1回、JRAを必要最小限だけ間隔を空けて取得し、前回データと場ごとにマージする。
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -195,14 +195,14 @@ async function fetchRaces(baba, prevRaces) {
 
 // ---- 次回自動更新時刻(定期実行の設定から計算) ----
 function nextAuto(after) {
-  const minute = opt('--cron-minute'); const hours = opt('--hours');
-  if (minute == null) return null;
-  const [h1, h2] = (hours || '0-23').split('-').map(Number);
-  const days = (opt('--days') || '0,1,2,3,4,5,6').split(',').map(Number); // JSTの曜日(0=日)
+  // --slots "6,0@7:55,11:55,14:55,15:27;5@16:55"  (曜日はJST 0=日 … 6=土)
+  const spec = opt('--slots'); if (!spec) return null;
+  const slots = spec.split(';').flatMap(g => { const [d, t] = g.split('@'); const days = d.split(',').map(Number);
+    return t.split(',').map(x => { const [h, m] = x.split(':').map(Number); return { days, h, m }; }); });
   let t = new Date(Math.ceil(after.getTime() / 60e3) * 60e3);
-  for (let i = 0; i < 60 * 24 * 3; i++, t = new Date(t.getTime() + 60e3)) {
+  for (let i = 0; i < 60 * 24 * 8; i++, t = new Date(t.getTime() + 60e3)) {
     const j = jst(t);
-    if (j.getUTCMinutes() === +minute && days.includes(j.getUTCDay()) && j.getUTCHours() >= h1 && j.getUTCHours() <= h2) return t.toISOString();
+    if (slots.some(s => s.days.includes(j.getUTCDay()) && s.h === j.getUTCHours() && s.m === j.getUTCMinutes())) return t.toISOString();
   }
   return null;
 }
